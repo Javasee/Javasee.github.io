@@ -170,10 +170,14 @@ a {
     display: table;
     border-collapse: separate;
     border-spacing: 0;
-    border: 1px solid var(--md-outline-variant);
+    border: none;
     border-radius: var(--md-shape-md);
     overflow: hidden;
     width: 100%;
+    /* 外框用 outline 而非 border：display:table + border + border-radius
+       在 Chromium 里四角弧线会变细；outline 跟随圆角且绘制在单元格背景之上 */
+    outline: 1px solid var(--md-outline-variant);
+    outline-offset: -1px;
 }
 .md-content th {
     background: var(--md-surface-container-high);
