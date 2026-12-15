@@ -1,69 +1,181 @@
-{{- /* 导航栏搜索：输入框 + 即时结果下拉（替代独立搜索页） */ -}}
+{{- /* 同一输入框供桌面与窄屏使用。 */ -}}
+<template id="search-template">
+  <button class="nav-search-toggle" type="button" aria-label="站内搜索" aria-controls="site-search" aria-expanded="false">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+  </button>
+  <div class="nav-search" id="site-search" role="search">
+    <input class="nav-search-input" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索…" aria-label="站内搜索" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-controls="search-hits" aria-expanded="false">
+    <button class="nav-search-cancel" type="button">取消</button>
+    <div class="nav-search-panel" hidden>
+      <div class="nav-search-status" role="status"></div>
+      <ul class="nav-search-results" id="search-hits" role="listbox" aria-label="搜索结果"></ul>
+    </div>
+  </div>
+</template>
 <script>
-(function () {
-    var menu = document.getElementById('menu');
-    if (!menu || document.querySelector('.nav-search')) return;
+(() => {
+    const menu = document.getElementById('menu');
+    if (!menu || document.getElementById('site-search')) return;
+    const nav = menu.closest('nav');
+    const template = document.getElementById('search-template').content;
+    const toggle = template.querySelector('button');
+    const wrap = template.querySelector('.nav-search');
+    nav.querySelector('.logo-switches').append(toggle);
+    menu.after(wrap);
+    const input = wrap.querySelector('input');
+    const panel = wrap.querySelector('.nav-search-panel');
+    const list = wrap.querySelector('ul');
+    const status = wrap.querySelector('[role="status"]');
+    const narrow = window.matchMedia('(max-width: 860px)');
+    let index, selected = -1, revision = 0;
 
-    var wrap = document.createElement('div');
-    wrap.className = 'nav-search';
-    var input = document.createElement('input');
-    input.type = 'search';
-    input.className = 'nav-search-input';
-    input.placeholder = '搜索…';
-    input.setAttribute('aria-label', '站内搜索');
-    var list = document.createElement('ul');
-    list.className = 'nav-search-results';
-    list.hidden = true;
-    wrap.appendChild(input);
-    wrap.appendChild(list);
-    menu.insertAdjacentElement('afterend', wrap);
-
-    var index = null;
     function loadIndex() {
-        if (index) return Promise.resolve(index);
-        return fetch('{{ "index.json" | relURL }}').then(function (r) { return r.json(); })
-            .then(function (data) { index = data; return data; });
+        if (!index) {
+            index = fetch('{{ "index.json" | relURL }}').then(response => {
+                if (!response.ok) throw new Error(response.statusText);
+                return response.json();
+            }).then(pages => {
+                // 只把索引里的字符实体还原为文本，不把正文当成 HTML 渲染。
+                const decoder = document.createElement('textarea');
+                const decode = text => text.replace(/&(?:#\d+|#x[\da-f]+|[a-z]+);/gi, entity => {
+                    decoder.innerHTML = entity;
+                    return decoder.value;
+                });
+                return pages.map(page => ({
+                    title: page.title, permalink: page.permalink,
+                    summary: decode((page.summary || '').replace(/<[^>]+>/g, '')),
+                    content: decode(page.content || '')
+                }));
+            }).catch(error => { index = null; throw error; });
+        }
+        return index;
     }
 
-    function esc(s) {
-        var d = document.createElement('div');
-        d.textContent = s || '';
-        return d.innerHTML;
+    function reset() {
+        revision++;
+        selected = -1;
+        input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+        list.replaceChildren();
+        status.textContent = '';
     }
 
-    function render(items) {
-        list.innerHTML = items.map(function (it) {
-            return '<li><a href="' + it.permalink + '"><span class="r-title">' + esc(it.title) +
-                '</span><span class="r-sum">' + esc((it.summary || '').replace(/<[^>]+>/g, '').slice(0, 64)) +
-                '</span></a></li>';
-        }).join('');
-        list.hidden = items.length === 0;
+    function close(restoreFocus) {
+        reset();
+        input.value = '';
+        nav.classList.remove('search-open');
+        wrap.inert = narrow.matches;
+        toggle.setAttribute('aria-expanded', 'false');
+        if (restoreFocus && toggle.offsetWidth) toggle.focus();
+        else if (restoreFocus) input.blur();
     }
 
-    input.addEventListener('focus', loadIndex);
-    input.addEventListener('input', function () {
-        var q = input.value.trim().toLowerCase();
-        if (!q) { list.hidden = true; return; }
-        loadIndex().then(function (data) {
-            var hits = data.filter(function (it) {
-                return ((it.title || '') + ' ' + (it.summary || '') + ' ' + (it.content || ''))
-                    .toLowerCase().indexOf(q) !== -1;
-            }).slice(0, 6);
-            render(hits);
-        });
-    });
-    input.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { input.value = ''; list.hidden = true; input.blur(); }
-        if (e.key === 'Enter') {
-            var a = list.querySelector('a');
-            if (a) { location.href = a.href; }
+    function openSearch() {
+        wrap.inert = false;
+        nav.classList.add('search-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        input.focus();
+    }
+
+    function label(name, text, q) {
+        const span = document.createElement('span');
+        span.className = name;
+        const at = text.toLowerCase().indexOf(q);
+        const start = name === 'r-title' ? 0 : Math.max(0, at - 16);
+        const end = name === 'r-title' ? text.length : start + 72;
+        if (at < 0) span.textContent = text.slice(0, end);
+        else {
+            const mark = document.createElement('mark');
+            mark.textContent = text.slice(at, at + q.length);
+            span.append((start ? '…' : '') + text.slice(start, at), mark, text.slice(at + q.length, end));
+        }
+        if (end < text.length) span.append('…');
+        return span;
+    }
+
+    async function search(event) {
+        reset();
+        const q = input.value.trim().toLowerCase();
+        if (!q || event.isComposing) return;
+        const current = revision;
+        panel.hidden = false;
+        status.textContent = '正在搜索…';
+        let pages;
+        try {
+            pages = await loadIndex();
+        } catch {
+            if (current === revision) status.textContent = '搜索加载失败，请重新输入或按回车重试。';
+            return;
+        }
+        if (current !== revision) return;
+        const contains = text => text.toLowerCase().includes(q);
+        for (const page of pages) {
+            const {summary, content: body} = page;
+            if (!contains(page.title) && !contains(summary) && !contains(body)) continue;
+            const text = contains(summary) || !contains(body) ? summary : body;
+            const li = document.createElement('li');
+            li.setAttribute('role', 'none');
+            const link = document.createElement('a');
+            link.href = page.permalink;
+            link.id = 'search-hit-' + list.children.length;
+            link.setAttribute('role', 'option');
+            link.setAttribute('aria-selected', 'false');
+            link.tabIndex = -1;
+            link.append(label('r-title', page.title, q), label('r-sum', text, q));
+            li.append(link);
+            list.append(li);
+            if (list.children.length === 6) break;
+        }
+        const found = list.children.length > 0;
+        input.setAttribute('aria-expanded', String(found));
+        status.textContent = found ? '' : '没有找到相关文章，换个关键词试试。';
+        panel.scrollTop = 0;
+    }
+
+    toggle.addEventListener('click', openSearch);
+    wrap.querySelector('button').addEventListener('click', () => close(true));
+    input.addEventListener('input', search);
+    input.addEventListener('compositionstart', reset);
+    input.addEventListener('compositionend', search);
+    wrap.addEventListener('keydown', event => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') { event.preventDefault(); close(true); return; }
+        if (event.target !== input || !input.value.trim() || panel.hidden) return;
+        const links = list.querySelectorAll('a');
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            if (links.length) links[Math.max(0, selected)].click();
+            else if (!index) search(event);
+        } else if (links.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            const down = event.key === 'ArrowDown';
+            if (selected >= 0) links[selected].setAttribute('aria-selected', 'false');
+            selected = selected < 0 ? (down ? 0 : links.length - 1)
+                : (selected + (down ? 1 : -1) + links.length) % links.length;
+            const link = links[selected];
+            link.setAttribute('aria-selected', 'true');
+            input.setAttribute('aria-activedescendant', link.id);
+            link.scrollIntoView({block: 'nearest', behavior: 'instant'});
         }
     });
-    document.addEventListener('click', function (e) {
-        if (!wrap.contains(e.target)) list.hidden = true;
+    document.addEventListener('keydown', event => {
+        if (event.key !== '/' || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+            event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat) return;
+        const target = event.target;
+        if (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"], [role="combobox"]')) return;
+        event.preventDefault();
+        openSearch();
     });
-    document.addEventListener('keydown', function (e) {
-        if (e.altKey && e.key === '/') { e.preventDefault(); input.focus(); }
+    function dismiss(event) {
+        if (!wrap.contains(event.target) && !toggle.contains(event.target) &&
+            (!panel.hidden || nav.classList.contains('search-open'))) close(false);
+    }
+    document.addEventListener('click', dismiss);
+    document.addEventListener('focusin', dismiss);
+    narrow.addEventListener('change', () => {
+        wrap.inert = false;
+        if (wrap.contains(document.activeElement) || !panel.hidden) openSearch();
     });
 })();
 </script>

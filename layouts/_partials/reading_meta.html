@@ -1,0 +1,27 @@
+{{- $card := .card -}}
+{{- with .page -}}
+  {{- $options := partial "reading_options.html" . -}}
+  {{- $info := slice -}}
+  {{- if $card -}}
+    {{- $info = $info | append (partial "section_name.html" .) -}}
+  {{- end -}}
+  {{- if not .Date.IsZero -}}
+    {{- $info = $info | append (.Date | time.Format site.Params.dateFormat) -}}
+  {{- end -}}
+  {{- if $options.time -}}
+    {{- $info = $info | append (i18n "read_time" .ReadingTime) -}}
+  {{- end -}}
+  {{- if $options.words -}}
+    {{- $info = $info | append (i18n "words" .WordCount) -}}
+  {{- end -}}
+  {{- if not (.Param "hideAuthor") -}}
+    {{- with partial "author.html" . }}{{ $info = $info | append . }}{{ end -}}
+  {{- end -}}
+  {{- if $info -}}
+    <span class="entry-info"{{ if not .Date.IsZero }} title="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}"{{ end }}>{{ delimit $info " · " }}</span>
+  {{- end -}}
+  {{- with .Params.ai_generated -}}
+    {{- if and $info (not $card) }}<span class="meta-separator"> · </span>{{ end -}}
+    <span class="ai-disclosure">本篇博客由 {{ . }} 生成</span>
+  {{- end -}}
+{{- end -}}

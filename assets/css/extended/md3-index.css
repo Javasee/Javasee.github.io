@@ -1,0 +1,110 @@
+/* 归档：年、月共用右边线；宽屏把文章嵌入月份与计数之间。 */
+.archive-year {
+    margin-top: var(--content-gap);
+    letter-spacing: normal;
+}
+.archive-year:not(:last-of-type) {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--md-outline-variant);
+}
+.archive-year-header, .archive-month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    margin: 0;
+    width: auto;
+    color: var(--md-primary);
+    font-size: 32px;
+    font-weight: 500;
+}
+.archive-header-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.archive-count, .tag-total {
+    color: var(--md-secondary);
+    font-size: 14px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.archive-month {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 56px;
+    padding: 0;
+    margin-top: 12px;
+}
+.archive-month:not(:last-of-type) { border: 0; }
+.archive-month + .archive-month { margin-top: 24px; }
+.archive-month-header {
+    grid-area: 1 / 1 / 2 / -1;
+    font-size: 18px;
+}
+.archive-month-header .archive-count {
+    font-size: 13px;
+    color: color-mix(in srgb, var(--md-secondary) 95%, var(--md-surface));
+}
+.archive-posts { grid-area: 1 / 2; }
+.archive-posts .archive-entry {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    column-gap: 16px;
+    min-height: 48px;
+    margin: 0;
+    padding: 11px 10px;
+    border-radius: var(--md-shape-sm);
+    color: var(--md-on-surface);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 26px;
+    transition: background-color 180ms var(--md-motion-emphasized);
+}
+.archive-entry time {
+    font-size: 14px;
+    color: var(--md-secondary);
+    font-variant-numeric: tabular-nums;
+}
+.archive-entry .archive-entry-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.archive-entry:is(:hover, :focus-visible) { background: var(--md-secondary-container); }
+.archive-header-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.archive-year a:focus-visible, .tag-index a:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+}
+@media (max-width: 640px) {
+    .archive-year .archive-month { display: block; }
+    .archive-year .archive-month-header { min-height: 44px; margin: 0; }
+    .archive-posts .archive-entry { padding-inline: 0; column-gap: 12px; }
+}
+
+/* 仅标签索引使用紧凑计数，不改变正文底部的标签。 */
+.terms-tags.tag-index { gap: 9px; }
+.tag-index li { max-width: 100%; }
+.terms-tags.tag-index a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    min-height: 36px;
+    font-size: 15px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    transition: background-color 180ms var(--md-motion-emphasized), color 180ms var(--md-motion-emphasized);
+}
+.tag-count {
+    color: var(--md-secondary);
+    font-size: 13px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+.tag-heading h1 { overflow-wrap: anywhere; }
+.tag-total { margin-inline: 10px 4px; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) {
+    .archive-posts .archive-entry, .terms-tags.tag-index a { transition: none; }
+}

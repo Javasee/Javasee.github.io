@@ -11,6 +11,12 @@ buildFuture = false
 [pagination]
   pagerSize = 15
 
+[[cascade]]
+  [cascade.target]
+    path = "/about"
+  [cascade.params]
+    hideMeta = true
+
 [params]
   env = "production"
   mainSections = ["essays", "retro"]
@@ -26,7 +32,7 @@ buildFuture = false
   TocOpen = false
   ShowRssButtonInSectionTermList = true
   comments = true
-  dateFormat = "Jan 2, 2006"
+  dateFormat = "2006.01.02"
 
 [[params.socialIcons]]
   name = "github"

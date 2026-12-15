@@ -1,0 +1,7 @@
+{{- /* 沿用菜单的中文栏目名，未列入菜单的栏目仍用页面标题。 */ -}}
+{{- $name := .Title -}}
+{{- $section := .Section -}}
+{{- range site.Menus.main -}}
+  {{- if eq .Identifier $section }}{{ $name = .Name }}{{ end -}}
+{{- end -}}
+{{- return $name -}}

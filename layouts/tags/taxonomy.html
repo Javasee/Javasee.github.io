@@ -1,0 +1,16 @@
+{{- define "main" }}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}<div class="post-description">{{ . }}</div>{{ end }}
+</header>
+<ul class="terms-tags tag-index">
+  {{- range .Data.Terms.ByCount }}
+  <li>
+    <a href="{{ .Page.Permalink }}" aria-label="{{ .Page.LinkTitle }}，{{ .Count }} 篇">
+      <span>{{ .Page.LinkTitle }}</span><span class="tag-count">{{ .Count }}</span>
+    </a>
+  </li>
+  {{- end }}
+</ul>
+{{- end }}

@@ -166,6 +166,14 @@ a {
 /* ---- 表格：MD3 数据表 ----
    display:table 是必须的：主题 reset.css 把 table 归入 display:block 组，
    width:100% 后盒子比表格网格宽，右侧会出现幻影空列 */
+.md-content .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: var(--content-gap);
+}
+.md-content .table-scroll > table {
+    margin-bottom: 0;
+}
 .md-content table {
     display: table;
     border-collapse: separate;
@@ -239,26 +247,10 @@ a {
     border: 1px solid var(--md-outline-variant);
     border-radius: var(--md-shape-md);
 }
-.paginav-next, .paginav-prev {
-    border-radius: var(--md-shape-full);
-    padding: 8px 16px;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-}
 .paginav a:hover {
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
 }
-/* 上/下一篇：标题小一号、行距放宽 */
-.paginav a > span:not(.title) {
-    font-size: 0.8em;
-    line-height: 1.45;
-}
-/* AI 生成标注 */
-.post-meta .ai-disclosure {
-    opacity: 0.85;
-}
-
 /* ---- 搜索：已迁移至导航栏（见 md3-search.css） ---- */
 
 /* ---- 目录 TOC ---- */
@@ -267,11 +259,6 @@ a {
     border: 1px solid var(--md-outline-variant);
     border-radius: var(--md-shape-md);
     padding: 0.6em 1em;
-}
-.toc details summary {
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    color: var(--md-on-surface);
 }
 .toc a {
     color: var(--md-on-surface-variant);

@@ -4,18 +4,21 @@
 {{- partial "index_profile.html" . }}
 {{- else }} {{/* if not profileMode */}}
 
-{{- /* 站点覆盖：首页也显示面包屑（Home 指示），主题原版仅非首页渲染 */}}
 {{- if .IsHome }}
-<header class="page-header">
-  {{- partial "breadcrumbs.html" . }}
+<header class="page-header home-heading">
+  <h1>最近更新</h1>
 </header>
 {{- end }}
 
 {{- if not .IsHome | and .Title }}
-<header class="page-header">
+{{- $tag := and (eq .Kind `term`) (eq .Type `tags`) }}
+<header class="page-header{{ if $tag }} tag-heading{{ end }}">
   {{- partial "breadcrumbs.html" . }}
   <h1>
     {{ .Title }}
+    {{- if $tag }}
+    <span class="tag-total">{{ len .RegularPages }} 篇</span>
+    {{- end }}
     {{- if and (or (eq .Kind `term`) (eq .Kind `section`)) (.Param "ShowRssButtonInSectionTermList") }}
     {{- with .OutputFormats.Get "rss" }}
     <a href="{{ .RelPermalink }}" title="RSS" aria-label="RSS">
@@ -93,10 +96,10 @@
   {{- end }}
   {{- if not (.Param "hideMeta") }}
   <footer class="entry-footer">
-    {{- partial "post_meta.html" . -}}
+    {{- partial "reading_meta.html" (dict "page" . "card" true) -}}
   </footer>
   {{- end }}
-  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+  <a class="entry-link" aria-label="阅读：{{ .Title | plainify }}" href="{{ .Permalink }}"></a>
 </article>
 {{- end }}
 

@@ -2,14 +2,19 @@
 .nav-search {
     position: relative;
     margin-left: var(--gap);
-    flex-shrink: 0;
+    flex: 0 0 130px;
+    min-width: 0;
+    justify-content: flex-end;
+    line-height: 1.5;
     display: flex;
     align-self: center;
 }
 .nav-search-input {
     width: 130px;
-    /* 输入盒总高 = tab 锚盒总高 − 8（同中心时盒底矮 4px，底线带 [−6,−4]
-       与 tab 下划线带精确重合）；pt−pb=2 保证文字中心与 tab 文字对齐 */
+    height: 28px;
+    flex: none;
+    min-width: 0;
+    /* 28px 高与标签文字共用中心，底线落在相同位置。 */
     box-sizing: border-box;
     font-family: inherit;
     font-size: 15px;
@@ -25,16 +30,18 @@
         border-color 0.25s var(--md-motion-emphasized);
 }
 .nav-search-input:focus {
-    width: 240px;
+    width: clamp(130px, 50vw - 300px, 240px);
     outline: none;
     border-bottom-color: var(--md-primary);
 }
-.nav-search-results {
+.nav-search-panel {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    width: 320px;
+    width: 360px;
     max-height: 60vh;
+    max-height: min(60dvh, 480px);
+    overscroll-behavior: contain;
     overflow-y: auto;
     margin: 0;
     padding: 6px;
@@ -47,27 +54,102 @@
 }
 .nav-search-results li a {
     display: block;
-    padding: 8px 12px;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
     border-radius: var(--md-shape-sm);
     color: var(--md-on-surface);
 }
-.nav-search-results li a:hover {
+.nav-search-results li a:is(:hover, [aria-selected="true"]) {
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
 }
 .nav-search-results .r-title {
     display: block;
     font-weight: 500;
+    font-size: 16px;
+    line-height: 1.4;
 }
 .nav-search-results .r-sum {
-    display: block;
-    margin-top: 2px;
-    font-size: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--md-on-surface-variant);
 }
-@media (max-width: 800px) {
-    /* 移动端导航栏放不下，先屏蔽（后续调试第二行方案） */
-    .nav-search {
-        display: none;
+.header-nav { position: relative; }
+.header-nav .nav-search-toggle, .nav-search-cancel { display: none; }
+.nav-search-status:not(:empty) {
+    padding: 12px;
+    color: var(--md-on-surface-variant);
+    font-size: 14px;
+}
+.nav-search-results { list-style: none; margin: 0; padding: 0; }
+.nav-search-results mark {
+    color: var(--md-on-primary-container);
+    background: var(--md-primary-container);
+    border-radius: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-search-input { transition: none; }
+}
+/* 窄屏只替换第一行，保留原有导航高度。 */
+@media (max-width: 860px) {
+    .header-nav .nav-search-toggle, .nav-search-cancel {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--md-primary);
+        width: 44px;
+        min-height: 44px;
     }
+    .nav-search {
+        visibility: hidden;
+        pointer-events: none;
+        position: absolute;
+        inset-inline: var(--gap);
+        top: 0;
+        height: var(--header-height);
+        margin: 0;
+        gap: 12px;
+        align-items: center;
+    }
+    .search-open .nav-search { visibility: visible; pointer-events: auto; }
+    .search-open .logo { visibility: hidden; }
+    .nav-search-input, .nav-search-input:focus {
+        flex: 1;
+        width: auto;
+        font-size: 16px;
+        height: 38px;
+    }
+    .nav-search-cancel { font-size: 15px; }
+    .nav-search-panel { top: 100%; width: 100%; }
+}
+/* 收回时保留输入框的绘制，允许中途反向；不缩放文字或裁切结果。 */
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+    .nav-search { transition: visibility 0s 180ms; }
+    .search-open .nav-search { transition-delay: 0s; }
+    .nav-search-input {
+        clip-path: inset(0 0 0 100%);
+        transition: clip-path 180ms cubic-bezier(.4, 0, 1, 1);
+    }
+    .search-open .nav-search-input {
+        clip-path: inset(0);
+        transition: clip-path 240ms var(--md-motion-emphasized);
+    }
+    .nav-search-cancel { opacity: 0; transition: opacity 120ms ease-in; }
+    .search-open .nav-search-cancel { opacity: 1; transition: opacity 160ms ease-out; }
+    .header-nav .logo {
+        opacity: 1;
+        transition: opacity 120ms 120ms ease-out;
+    }
+    .header-nav.search-open .logo { opacity: 0; transition: none; }
+}
+@media (min-width: 641px) and (max-width: 860px) {
+    .header-nav .logo-switches { gap: 0; }
+    .header-nav .menu { column-gap: 12px; }
+    .search-open .menu { visibility: hidden; }
+    .nav-search { height: 100%; }
 }

@@ -1,0 +1,2 @@
+{{- /* 标题分段可整体换行，空间足够时不强制换行。 */ -}}
+<span class="nav-title">{{- range $i, $part := split .Title "——" -}}{{ if $i }}<wbr>{{ end }}<span>{{ if $i }}——{{ end }}{{ $part }}</span>{{- end -}}</span>

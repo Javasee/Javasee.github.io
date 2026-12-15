@@ -1,0 +1,7 @@
+{{- /* 短随笔从简。若文章单独指定某个显示项，优先使用该值。 */ -}}
+{{- $essay := eq .Section "essays" -}}
+{{- $short := and $essay (le .ReadingTime 1) -}}
+{{- $time := and (.Param "ShowReadingTime") (or (not $short) (isset .Params "showreadingtime")) -}}
+{{- $words := and (.Param "ShowWordCount") (or (not $short) (isset .Params "showwordcount")) -}}
+{{- $toc := and (.Param "ShowToc") (or (not $short) (isset .Params "showtoc")) -}}
+{{- return (dict "time" $time "words" $words "toc" $toc) -}}

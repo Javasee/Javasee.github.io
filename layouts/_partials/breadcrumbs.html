@@ -1,5 +1,5 @@
 {{- if (.Param "ShowBreadCrumbs") -}}
-<nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+<nav class="breadcrumbs" role="navigation" aria-label="当前位置">
     {{- if .IsHome -}}
         {{- /* 站点覆盖：首页 Home 与二级页面包屑渲染完全一致（同为 a + 箭头） */}}
         <a href="{{ site.Home.RelPermalink }}">{{ i18n "home" | default "Home" }}</a>
@@ -11,13 +11,13 @@
     {{- $ancestors := .Ancestors.Reverse -}}
     {{- range $i, $bc := $ancestors }}
         {{- if eq $i 0 }}
-            <a href="{{ $bc.RelPermalink }}">{{ i18n "home" | default "Home" }}</a>
+            <a href="{{ $bc.RelPermalink }}">{{ i18n "home" }}</a>
         {{- else }}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
                 <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
-            <a href="{{ $bc.RelPermalink }}">{{ $bc.Title }}</a>
+            <a href="{{ $bc.RelPermalink }}">{{ if and $bc.IsSection (eq $bc.Parent.Kind "home") }}{{ partial "section_name.html" $bc }}{{ else }}{{ $bc.Title }}{{ end }}</a>
         {{- end }}
     {{- end }}
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

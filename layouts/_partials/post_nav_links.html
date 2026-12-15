@@ -1,17 +1,19 @@
-{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- if and (gt (len $pages) 1) (in $pages . ) }}
-<nav class="paginav">
+{{- if in site.Params.mainSections .Section }}
+{{- $pages := (where site.RegularPages "Section" .Section).ByDate.Reverse }}
+{{- if and (gt (len $pages) 1) (in $pages .) }}
+<nav class="paginav" aria-label="同栏目文章">
   {{- with $pages.Next . }}
   <a class="prev" href="{{ .Permalink }}">
-    <span class="title">« {{ i18n "prev_page" }}</span>
-    <span>{{- replace .Name "——" "<br>——" | safeHTML -}}</span>
+    <span class="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m5-5-5 5 5 5"/></svg>{{ i18n "prev_post" }}</span>
+    {{ partial "nav_title.html" . }}
   </a>
   {{- end }}
   {{- with $pages.Prev . }}
   <a class="next" href="{{ .Permalink }}">
-    <span class="title">{{ i18n "next_page" }} »</span>
-    <span>{{- replace .Name "——" "<br>——" | safeHTML -}}</span>
+    <span class="title">{{ i18n "next_post" }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-5-5 5 5-5 5"/></svg></span>
+    {{ partial "nav_title.html" . }}
   </a>
   {{- end }}
 </nav>
+{{- end }}
 {{- end }}
