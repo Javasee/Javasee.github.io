@@ -1,7 +1,7 @@
 {{- /* 沿用 PaperMod 文章结构，目录与阅读信息共用随笔预设。 */ -}}
 {{- define "main" }}
 
-<article class="post-single">
+<article class="post-single{{ if eq .Path `/about` }} about-page{{ end }}">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     <h1 class="post-title entry-hint-parent">
@@ -65,7 +65,11 @@
   </footer>
 
   {{- if (.Param "comments") }}
-  {{- partial "comments.html" . }}
+    {{- if eq .Path `/about` }}
+      {{- partial "guestbook.html" . }}
+    {{- else }}
+      {{- partial "comments.html" . }}
+    {{- end }}
   {{- end }}
 </article>
 

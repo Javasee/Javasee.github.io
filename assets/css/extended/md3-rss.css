@@ -1,0 +1,56 @@
+.rss-link { position: relative; }
+.rss-link::after {
+    content: '';
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+.rss-dialog {
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    padding: 24px;
+    border: 0;
+    border-radius: 24px;
+    color: var(--md-on-surface);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elevation-3);
+    font: 400 15px/1.6 var(--md-font-sans);
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+.rss-dialog::backdrop { background: rgb(20 17 28 / 38%); }
+.rss-dialog h2 { font: 500 22px/1.4 var(--md-font-sans); color: inherit; padding-right: 32px; }
+.rss-dialog p { margin: 12px 0 16px; color: var(--md-on-surface-variant); text-wrap: pretty; }
+.rss-dialog .rss-close {
+    position: absolute;
+    top: 16px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--md-on-surface-variant);
+}
+.rss-address {
+    padding: 11px 14px;
+    background: var(--md-surface);
+    border-radius: var(--md-shape-md);
+    line-height: 1.5;
+    user-select: all;
+    cursor: text;
+}
+.rss-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap-reverse; gap: 6px 8px; margin-top: 22px; }
+.rss-actions > * { padding: 0 12px; font: 500 14px/44px var(--md-font-sans); border-radius: 22px; text-align: center; }
+.rss-actions .rss-copy { min-width: 122px; color: var(--md-on-primary); background: var(--md-primary); }
+.rss-dialog .rss-close:hover, .rss-actions a:hover { background: var(--md-surface-container-highest); }
+.rss-copy:hover { background: color-mix(in srgb, var(--md-on-primary) 9%, var(--md-primary)); }
+.rss-dialog :focus-visible, .rss-link:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 3px; }
+@media (max-width: 350px) {
+    .rss-dialog { padding: 20px; }
+    .rss-actions { flex-direction: column-reverse; align-items: stretch; }
+}

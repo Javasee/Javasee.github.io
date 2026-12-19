@@ -1,0 +1,10 @@
+{{- /* Only attach an existing, reviewed share card. Explicit post images take priority. */ -}}
+{{- if and .IsPage (in site.Params.mainSections .Section) (not .Params.images) (not .Params.cover.image) (not (.Resources.GetMatch "{*feature*,*cover*,*thumbnail*}")) }}
+  {{- $image := printf "share/%s.png" (path.Base .RelPermalink) }}
+  {{- if fileExists (path.Join "static" $image) }}
+    <meta property="og:image" content="{{ $image | absURL }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ .Title | plainify }}">
+  {{- end }}
+{{- end }}

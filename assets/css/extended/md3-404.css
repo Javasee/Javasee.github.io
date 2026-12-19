@@ -1,0 +1,32 @@
+.missing-page {
+    text-align: center;
+    color: var(--md-primary);
+    padding-block: clamp(24px, 13vh, 160px) 32px;
+}
+.missing-page svg { display: block; margin: 0 auto 28px; }
+.missing-page h1 {
+    font-size: clamp(23px, 4vw, 30px);
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--md-on-surface);
+}
+.missing-page h1 span { color: var(--md-primary); margin-right: .45em; }
+.missing-page p {
+    font-size: 16px;
+    color: var(--md-on-surface-variant);
+    margin: 12px auto 26px;
+    line-height: 1.7;
+    text-wrap: balance;
+}
+.missing-page nav { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.missing-page a {
+    color: inherit;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: var(--md-shape-md);
+    line-height: 44px;
+}
+.missing-page a:first-child { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.missing-page a:hover { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.missing-page a:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 3px; }

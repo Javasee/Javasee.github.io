@@ -1,0 +1,64 @@
+<dialog class="rss-dialog" aria-labelledby="rss-heading" aria-describedby="rss-hint">
+  <h2 id="rss-heading"></h2>
+  <button type="button" class="rss-close" aria-label="关闭">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <p id="rss-hint">把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+  <div class="rss-address" tabindex="0" role="textbox" aria-readonly="true" aria-label="订阅地址"></div>
+  <div class="rss-actions">
+    <a>查看原始 XML</a>
+    <button type="button" class="rss-copy" aria-live="polite" autofocus>复制订阅地址</button>
+  </div>
+</dialog>
+<script>
+(() => {
+    const link = document.querySelector('.rss-link');
+    const dialog = document.querySelector('.rss-dialog');
+    if (!link || !dialog?.showModal) return;
+    link.setAttribute('aria-haspopup', 'dialog');
+    const address = dialog.querySelector('.rss-address');
+    const copy = dialog.querySelector('.rss-copy');
+    const hint = dialog.querySelector('#rss-hint');
+    const initial = hint.textContent;
+    dialog.querySelector('h2').textContent = '订阅' + link.dataset.rss;
+    dialog.querySelector('a').href = link.href;
+    address.textContent = link.href;
+    link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        hint.textContent = initial;
+        copy.textContent = '复制订阅地址';
+        dialog.showModal();
+    });
+    dialog.querySelector('.rss-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const box = dialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+    dialog.addEventListener('keydown', event => {
+        if (event.key === '/') event.stopPropagation();
+    });
+    function selectAddress() {
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+    address.addEventListener('focus', selectAddress);
+    address.addEventListener('click', selectAddress);
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(address.textContent);
+            copy.textContent = '已复制';
+            hint.textContent = initial;
+        } catch {
+            if (!dialog.open) return;
+            address.focus();
+            selectAddress();
+            hint.textContent = '未能自动复制，请手动复制已选中的地址。';
+        }
+    });
+})();
+</script>

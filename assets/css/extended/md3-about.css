@@ -1,0 +1,25 @@
+/* 关于页：介绍、栏目与私信入口，正文和文章评论不受影响。 */
+.about-page .md-content { margin: 24px 0 32px; }
+.about-page .md-content > p:first-child {
+    font-size: clamp(20px, 1.5vw, 22px);
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    text-wrap: pretty;
+}
+.about-page .md-content > p:nth-child(2) { text-wrap: pretty; }
+.about-page .md-content > p:nth-child(2) a {
+    white-space: nowrap;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .22em;
+    text-decoration-color: var(--md-primary);
+}
+.about-page .md-content > p:nth-child(2) a:hover { color: var(--md-primary); }
+.about-page .md-content > p:last-child { font-size: 16px; color: var(--md-on-surface-variant); }
+.about-page .md-content a[href^="mailto:"] { display: inline-block; line-height: 44px; text-decoration-thickness: 1px; }
+.about-page .md-content a:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 1px; }
+@media (max-width: 640px) {
+    .about-page .md-content { margin-block: 20px 24px; font-size: 16px; }
+}

@@ -1,0 +1,40 @@
+/* Only About uses the guestbook. Let Waline own form state, replies and pagination. */
+.guestbook { border-top: 1px solid var(--md-outline-variant); padding-top: 26px; color: var(--md-on-surface); }
+.board-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.board-heading h2 { font-size: 24px; font-weight: 500; color: inherit; }
+.board-count { font-size: 13px; color: var(--md-on-surface-variant); }
+.board-hint { font-size: 15px; margin: 10px 0 12px; line-height: 1.8; text-wrap: pretty; color: var(--md-on-surface-variant); }
+.write-note:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font: 500 15px var(--md-font-sans);
+    border-radius: var(--md-shape-sm);
+}
+.write-note:hover { background: var(--md-primary-container); }
+.write-note:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 3px; }
+.guestbook .waline-comment { margin: 12px 0 0; border: 0; padding: 0; }
+.guestbook .write-note:not([hidden])[aria-expanded="false"] ~ .waline-comment [data-waline] > .wl-comment { display: none; }
+.guestbook [data-waline] { display: flex; flex-direction: column; }
+.guestbook [data-waline] > .wl-meta-head { order: 1; justify-content: flex-end; }
+.guestbook [data-waline] > .wl-meta-foot { order: 2; }
+.guestbook .wl-meta-head .wl-count, .guestbook .wl-card .wl-meta { display: none; }
+.guestbook [data-waline] > .wl-cards > .wl-card-item { padding: 19px 0; gap: 16px; }
+.guestbook [data-waline] > .wl-cards > .wl-card-item > .wl-user { flex: 0 0 52px; width: 52px; margin: 0; }
+.guestbook [data-waline] > .wl-cards > .wl-card-item > .wl-user .wl-user-avatar { width: 52px; height: 52px; }
+.guestbook [data-waline] > .wl-cards > .wl-card-item + .wl-card-item { border-top: 1px solid color-mix(in srgb,var(--md-outline-variant) 55%,transparent); }
+.guestbook [data-waline] > .wl-cards > .wl-card-item > .wl-card { margin: 0; padding: 0; min-width: 0; border: 0; flex: 1; }
+.guestbook [data-waline] .wl-card .wl-head { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; line-height: 1.45; }
+.guestbook [data-waline] .wl-head .wl-nick { color: var(--md-primary); font-size: 15px; margin-inline-end: auto; }
+.guestbook [data-waline] .wl-head .wl-time { font-size: 13px; margin: 0; }
+.guestbook [data-waline] .wl-card .wl-comment-actions { top: 0; margin: 0; }
+.guestbook [data-waline] .wl-card .wl-content { margin: 6px 0 0; padding: 0; font-size: 17px; line-height: 1.75; overflow-wrap: anywhere; }
+.guestbook [data-waline] .wl-content p { margin-block: 0; }
+.guestbook [data-waline] .wl-content p + p { margin-top: .7em; }
+@media (max-width: 540px) {
+    .guestbook [data-waline] > .wl-cards > .wl-card-item { gap: 12px; }
+}

@@ -11,7 +11,7 @@
     {{- $rss = (.Parent.OutputFormats.Get "rss") }}
     {{- end }}
     {{- with $rss }}
-    <a href="{{ .RelPermalink }}" title="RSS" aria-label="RSS">
+    <a class="rss-link" href="{{ .RelPermalink }}" title="RSS 订阅" aria-label="RSS 订阅" data-rss="全站文章">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" height="23">
         <path d="M4 11a9 9 0 0 1 9 9" />
@@ -28,6 +28,9 @@
   </div>
   {{- end }}
 </header>
+{{- if (.Param "ShowRssButtonInSectionTermList") }}
+  {{- partial "rss_dialog.html" . }}
+{{- end }}
 
 {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
 
